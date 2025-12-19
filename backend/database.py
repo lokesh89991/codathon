@@ -1,9 +1,17 @@
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
+import os
 
 # SQLite database URL
-SQLALCHEMY_DATABASE_URL = "sqlite:///./interview_questions.db"
+# In serverless/production environments like Vercel, the filesystem is read-only
+# except for the /tmp directory. Use /tmp there, and a local file in development.
+if os.getenv("NODE_ENV") == "production" or os.getenv("VERCEL_ENV"):
+    # Four leading slashes: sqlite:////tmp/path (absolute path)
+    SQLALCHEMY_DATABASE_URL = "sqlite:////tmp/interview_questions.db"
+else:
+    # Local development: create DB file in project directory
+    SQLALCHEMY_DATABASE_URL = "sqlite:///./interview_questions.db"
 
 # Create engine
 engine = create_engine(
